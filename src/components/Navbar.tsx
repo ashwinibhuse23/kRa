@@ -42,8 +42,11 @@ const SECTIONS_FOR_SCROLLSPY = [
 ];
 
 interface NavbarProps {
-  currentPath?: 'home' | 'training-development';
-  onNavigate?: (path: 'home' | 'training-development', hash?: string) => void;
+  currentPath?: 'home' | 'training-development' | 'privacy-policy' | 'terms-conditions';
+  onNavigate?: (
+    path: 'home' | 'training-development' | 'privacy-policy' | 'terms-conditions',
+    hash?: string
+  ) => void;
 }
 
 export default function Navbar({ currentPath = 'home', onNavigate }: NavbarProps = {}) {

@@ -1,7 +1,10 @@
 import Logo from './Logo';
 
 interface FooterProps {
-  onNavigate?: (path: 'home' | 'training-development', hash?: string) => void;
+  onNavigate?: (
+    path: 'home' | 'training-development' | 'privacy-policy' | 'terms-conditions',
+    hash?: string
+  ) => void;
 }
 
 export default function Footer({ onNavigate }: FooterProps = {}) {
@@ -122,10 +125,35 @@ export default function Footer({ onNavigate }: FooterProps = {}) {
             <span className="text-slate-400 font-medium">
               &copy; {currentYear} <strong className="text-white font-semibold">kRa Life Sciences</strong>. All rights reserved.
             </span>
-            <span className="hidden sm:inline text-slate-600">|</span>
-
           </div>
 
+          <div className="flex items-center gap-3 text-xs">
+            <a
+              href="/privacy-policy"
+              onClick={(e) => {
+                if (onNavigate) {
+                  e.preventDefault();
+                  onNavigate('privacy-policy');
+                }
+              }}
+              className="text-slate-400 hover:text-[#00C4FF] transition-colors cursor-pointer"
+            >
+              Privacy Policy
+            </a>
+            <span className="text-slate-600">|</span>
+            <a
+              href="/terms-and-conditions"
+              onClick={(e) => {
+                if (onNavigate) {
+                  e.preventDefault();
+                  onNavigate('terms-conditions');
+                }
+              }}
+              className="text-slate-400 hover:text-[#00C4FF] transition-colors cursor-pointer"
+            >
+              Terms &amp; Conditions
+            </a>
+          </div>
 
         </div>
 

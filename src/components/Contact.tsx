@@ -3,7 +3,14 @@ import gsap from 'gsap';
 import SectionTag from './SectionTag';
 import Button from './Button';
 
-export default function Contact() {
+interface ContactProps {
+  onNavigate?: (
+    path: 'home' | 'training-development' | 'privacy-policy' | 'terms-conditions',
+    hash?: string
+  ) => void;
+}
+
+export default function Contact({ onNavigate }: ContactProps = {}) {
   const sectionRef = useRef<HTMLElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
 
@@ -19,6 +26,7 @@ export default function Contact() {
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+  const [agreedToTerms, setAgreedToTerms] = useState(false);
 
   useEffect(() => {
     let ctx: gsap.Context;
@@ -144,6 +152,10 @@ export default function Contact() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!agreedToTerms) {
+      setErrorMessage('Please read and agree to the Privacy Policy and Terms & Conditions before submitting.');
+      return;
+    }
     setSubmitting(true);
     setErrorMessage('');
 
@@ -430,6 +442,7 @@ export default function Contact() {
                     onClick={() => {
                       setSubmitted(false);
                       setErrorMessage('');
+                      setAgreedToTerms(false);
                       setFormData({
                         fullName: '',
                         organisation: '',
@@ -555,6 +568,55 @@ export default function Contact() {
                     </span>
                   </div>
 
+                  {/* Privacy Policy & Terms Consent Checkbox */}
+                  <div className="contact-form-row flex items-start gap-2.5 pt-0.5">
+                    <input
+                      id="contact-terms-consent"
+                      type="checkbox"
+                      required
+                      checked={agreedToTerms}
+                      onChange={(e) => {
+                        setAgreedToTerms(e.target.checked);
+                        if (e.target.checked && errorMessage.includes('Privacy Policy')) {
+                          setErrorMessage('');
+                        }
+                      }}
+                      className="mt-0.5 w-4 h-4 rounded border-slate-400 text-[#0078B8] focus:ring-[#0078B8] cursor-pointer accent-[#0078B8] shrink-0"
+                    />
+                    <label
+                      htmlFor="contact-terms-consent"
+                      className="text-xs sm:text-[13px] text-slate-600 leading-relaxed cursor-pointer select-none"
+                    >
+                      I have read and agree to the{' '}
+                      <a
+                        href="/privacy-policy"
+                        onClick={(e) => {
+                          if (onNavigate) {
+                            e.preventDefault();
+                            onNavigate('privacy-policy');
+                          }
+                        }}
+                        className="font-medium text-[#D9531E] underline underline-offset-2 hover:text-[#0078B8] transition-colors cursor-pointer"
+                      >
+                        Privacy Policy
+                      </a>{' '}
+                      and{' '}
+                      <a
+                        href="/terms-and-conditions"
+                        onClick={(e) => {
+                          if (onNavigate) {
+                            e.preventDefault();
+                            onNavigate('terms-conditions');
+                          }
+                        }}
+                        className="font-medium text-[#D9531E] underline underline-offset-2 hover:text-[#0078B8] transition-colors cursor-pointer"
+                      >
+                        Terms &amp; Conditions
+                      </a>
+                      .
+                    </label>
+                  </div>
+
                   {/* Error Notification Alert */}
                   {errorMessage && (
                     <div className="contact-form-row p-3.5 rounded-xl bg-rose-50 border border-rose-200 flex items-start gap-2.5 text-xs text-rose-800 leading-relaxed">
@@ -580,6 +642,7 @@ export default function Contact() {
           </div>
         </div>
       </div>
+
     </section>
   );
 }

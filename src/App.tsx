@@ -16,13 +16,28 @@ import Footer from './components/Footer';
 import ScrollToTop from './components/ScrollToTop';
 import WhatsAppButton from './components/WhatsAppButton';
 import TrainingDevelopment from './components/TrainingDevelopment';
+import LegalPage from './components/LegalPage';
 
-type RoutePath = 'home' | 'training-development';
+export type RoutePath =
+  | 'home'
+  | 'training-development'
+  | 'privacy-policy'
+  | 'terms-conditions';
 
 function getInitialRoute(): RoutePath {
   if (typeof window !== 'undefined') {
     const path = window.location.pathname.toLowerCase();
     const hash = window.location.hash.toLowerCase();
+    if (path.includes('privacy-policy') || hash.includes('privacy-policy')) {
+      return 'privacy-policy';
+    }
+    if (
+      path.includes('terms-and-conditions') ||
+      path.includes('terms-conditions') ||
+      hash.includes('terms')
+    ) {
+      return 'terms-conditions';
+    }
     if (path.includes('training') || hash.includes('training')) {
       return 'training-development';
     }
@@ -40,6 +55,10 @@ function App() {
     const targetUrl =
       path === 'training-development'
         ? '/training-development'
+        : path === 'privacy-policy'
+        ? '/privacy-policy'
+        : path === 'terms-conditions'
+        ? '/terms-and-conditions'
         : hash
         ? `/${hash}`
         : '/';
@@ -48,7 +67,11 @@ function App() {
       window.history.pushState({ path, hash }, '', targetUrl);
     }
 
-    if (path === 'training-development') {
+    if (
+      path === 'training-development' ||
+      path === 'privacy-policy' ||
+      path === 'terms-conditions'
+    ) {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else if (hash) {
       setTimeout(() => {
@@ -86,7 +109,7 @@ function App() {
 
   return (
     <>
-      {currentPath !== 'training-development' && (
+      {currentPath === 'home' && (
         <Navbar currentPath={currentPath} onNavigate={navigateTo} />
       )}
 
@@ -95,6 +118,12 @@ function App() {
           <TrainingDevelopment
             onOpenContactModal={() => setIsContactModalOpen(true)}
             onNavigateHome={(hash) => navigateTo('home', hash)}
+          />
+        ) : currentPath === 'privacy-policy' || currentPath === 'terms-conditions' ? (
+          <LegalPage
+            type={currentPath}
+            onNavigate={navigateTo}
+            onOpenContactModal={() => setIsContactModalOpen(true)}
           />
         ) : (
           <>
@@ -106,7 +135,7 @@ function App() {
             <Services />
             <Leadership />
             <WhyKra />
-            <Contact />
+            <Contact onNavigate={navigateTo} />
             <FAQ onOpenContactModal={() => setIsContactModalOpen(true)} />
           </>
         )}
