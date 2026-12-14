@@ -135,7 +135,7 @@ function App() {
             <Services />
             <Leadership />
             <WhyKra />
-            <Contact onNavigate={navigateTo} />
+            <Contact />
             <FAQ onOpenContactModal={() => setIsContactModalOpen(true)} />
           </>
         )}

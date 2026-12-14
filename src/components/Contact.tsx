@@ -3,14 +3,7 @@ import gsap from 'gsap';
 import SectionTag from './SectionTag';
 import Button from './Button';
 
-interface ContactProps {
-  onNavigate?: (
-    path: 'home' | 'training-development' | 'privacy-policy' | 'terms-conditions',
-    hash?: string
-  ) => void;
-}
-
-export default function Contact({ onNavigate }: ContactProps = {}) {
+export default function Contact() {
   const sectionRef = useRef<HTMLElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
 
@@ -26,7 +19,8 @@ export default function Contact({ onNavigate }: ContactProps = {}) {
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
-  const [agreedToTerms, setAgreedToTerms] = useState(false);
+  const [dataConsent, setDataConsent] = useState(false);
+  const [marketingConsent, setMarketingConsent] = useState(false);
 
   useEffect(() => {
     let ctx: gsap.Context;
@@ -152,8 +146,8 @@ export default function Contact({ onNavigate }: ContactProps = {}) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!agreedToTerms) {
-      setErrorMessage('Please read and agree to the Privacy Policy and Terms & Conditions before submitting.');
+    if (!dataConsent) {
+      setErrorMessage('Please consent to the processing of your personal data before submitting.');
       return;
     }
     setSubmitting(true);
@@ -172,6 +166,7 @@ export default function Contact({ onNavigate }: ContactProps = {}) {
           phone: formData.phone,
           areaOfInterest: formData.areaOfInterest,
           requirements: formData.requirements,
+          marketingConsent,
           formType: 'Main Contact Section Form',
         }),
       });
@@ -442,7 +437,8 @@ export default function Contact({ onNavigate }: ContactProps = {}) {
                     onClick={() => {
                       setSubmitted(false);
                       setErrorMessage('');
-                      setAgreedToTerms(false);
+                      setDataConsent(false);
+                      setMarketingConsent(false);
                       setFormData({
                         fullName: '',
                         organisation: '',
@@ -568,53 +564,46 @@ export default function Contact({ onNavigate }: ContactProps = {}) {
                     </span>
                   </div>
 
-                  {/* Privacy Policy & Terms Consent Checkbox */}
-                  <div className="contact-form-row flex items-start gap-2.5 pt-0.5">
-                    <input
-                      id="contact-terms-consent"
-                      type="checkbox"
-                      required
-                      checked={agreedToTerms}
-                      onChange={(e) => {
-                        setAgreedToTerms(e.target.checked);
-                        if (e.target.checked && errorMessage.includes('Privacy Policy')) {
-                          setErrorMessage('');
-                        }
-                      }}
-                      className="mt-0.5 w-4 h-4 rounded border-slate-400 text-[#0078B8] focus:ring-[#0078B8] cursor-pointer accent-[#0078B8] shrink-0"
-                    />
-                    <label
-                      htmlFor="contact-terms-consent"
-                      className="text-xs sm:text-[13px] text-slate-600 leading-relaxed cursor-pointer select-none"
-                    >
-                      I have read and agree to the{' '}
-                      <a
-                        href="/privacy-policy"
-                        onClick={(e) => {
-                          if (onNavigate) {
-                            e.preventDefault();
-                            onNavigate('privacy-policy');
+                  {/* Data Processing & Marketing Consent Checkboxes */}
+                  <div className="contact-form-row space-y-2.5 pt-0.5">
+                    <div className="flex items-start gap-2.5">
+                      <input
+                        id="contact-data-consent"
+                        type="checkbox"
+                        required
+                        checked={dataConsent}
+                        onChange={(e) => {
+                          setDataConsent(e.target.checked);
+                          if (e.target.checked && errorMessage.includes('personal data')) {
+                            setErrorMessage('');
                           }
                         }}
-                        className="font-medium text-[#D9531E] underline underline-offset-2 hover:text-[#0078B8] transition-colors cursor-pointer"
+                        className="mt-0.5 w-4 h-4 rounded border-slate-400 text-[#0078B8] focus:ring-[#0078B8] cursor-pointer accent-[#0078B8] shrink-0"
+                      />
+                      <label
+                        htmlFor="contact-data-consent"
+                        className="text-xs sm:text-[13px] text-slate-600 leading-relaxed cursor-pointer select-none"
                       >
-                        Privacy Policy
-                      </a>{' '}
-                      and{' '}
-                      <a
-                        href="/terms-and-conditions"
-                        onClick={(e) => {
-                          if (onNavigate) {
-                            e.preventDefault();
-                            onNavigate('terms-conditions');
-                          }
-                        }}
-                        className="font-medium text-[#D9531E] underline underline-offset-2 hover:text-[#0078B8] transition-colors cursor-pointer"
+                        I consent to the processing of my personal data for the purpose of responding to my enquiry.
+                      </label>
+                    </div>
+
+                    <div className="flex items-start gap-2.5">
+                      <input
+                        id="contact-marketing-consent"
+                        type="checkbox"
+                        checked={marketingConsent}
+                        onChange={(e) => setMarketingConsent(e.target.checked)}
+                        className="mt-0.5 w-4 h-4 rounded border-slate-400 text-[#0078B8] focus:ring-[#0078B8] cursor-pointer accent-[#0078B8] shrink-0"
+                      />
+                      <label
+                        htmlFor="contact-marketing-consent"
+                        className="text-xs sm:text-[13px] text-slate-600 leading-relaxed cursor-pointer select-none"
                       >
-                        Terms &amp; Conditions
-                      </a>
-                      .
-                    </label>
+                        I agree to receive newsletters, promotional communications and company updates.{' '}
+                        <span className="text-slate-500">(Optional)</span>
+                      </label>
+                    </div>
                   </div>
 
                   {/* Error Notification Alert */}
